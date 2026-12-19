@@ -290,7 +290,7 @@
               data-section="resume"
               data-group="pinned"
               data-folder="notes"
-              data-tags="backend edtech fintech"
+              data-tags="backend ai edtech fintech healthtech"
               role="option"
               aria-selected="false"
               tabindex="-1"
@@ -378,7 +378,7 @@
               data-section="projects"
               data-group="notes"
               data-folder="notes"
-              data-tags="saas"
+              data-tags="saas fintech healthtech"
               role="option"
               aria-selected="false"
               tabindex="-1"
@@ -606,7 +606,7 @@
     </div>
 
     <template id="section-resume">
-      <div class="note-timestamp" data-time="19 December 2026 at 21:15"></div>
+      <div class="note-timestamp" data-time="19 December 2026 at 21:20"></div>
       <h1>Experience</h1>
       <p class="note-actions" data-preview-skip>
         <a
@@ -801,6 +801,54 @@
       <hr />
 
       <p class="role">
+        <strong>Backend Engineer</strong> — <em>BeLiving</em>
+        <span class="stack-line"
+          >Node.js · TypeScript · Express · Prisma · PostgreSQL · AWS EC2 ·
+          Docker</span
+        >
+      </p>
+      <p class="role-scope">
+        A wellness app, currently in beta, that brings together mindfulness,
+        fitness and nutrition and rewards healthy activity with points.
+      </p>
+      <ol>
+        <li>
+          <strong>BeLiving</strong>
+          <ul>
+            <li>
+              As the <strong>sole backend engineer</strong>, designed and built
+              the REST API behind the app, from sign-in and step-by-step
+              onboarding to health tracking, rewards and admin tools.
+            </li>
+            <li>
+              Built <strong>health data sync</strong> for Apple HealthKit and
+              Google Health Connect, storing steps, heart rate, sleep and more
+              as idempotent daily records, so repeated syncs never create
+              duplicates.
+            </li>
+            <li>
+              Designed a
+              <strong>rewards system on an append-only ledger</strong> that
+              turns active calories into points and credits each day's activity
+              only once, however often the app syncs.
+            </li>
+            <li>
+              Integrated the team's AI services into the API: a
+              <strong>wellness coach chatbot</strong> and a
+              <strong>food scanner</strong> that estimates portions and macros
+              from a photo of a meal.
+            </li>
+            <li>
+              Built admin APIs for user support and points adjustments, with
+              every change recorded in an <strong>audit log</strong>.
+            </li>
+          </ul>
+        </li>
+      </ol>
+
+      <hr />
+
+      <p class="role">
         <strong>Backend Engineer (Freelance)</strong> —
         <em>WiseBin</em>
         <span class="stack-line"
@@ -847,7 +895,7 @@
     </template>
 
     <template id="section-projects">
-      <div class="note-timestamp" data-time="22 October 2026 at 22:05"></div>
+      <div class="note-timestamp" data-time="19 December 2026 at 21:20"></div>
       <h1>Projects</h1>
       <p>
         Products I've built on my own, followed by the products I've worked on.
@@ -892,7 +940,7 @@
       </p>
       <br />
       <p>
-        <strong>Be Living</strong>
+        <strong>BeLiving</strong>
         <span class="project-meta"
           >Node.js · TypeScript · Express · Prisma · PostgreSQL · AWS EC2 ·
           Docker</span
@@ -1313,7 +1361,7 @@
 
     <template id="section-case-ai-review">
       <div class="note-timestamp" data-time="19 December 2026 at 21:15"></div>
-      <h1>Building an AI code reviewer that reads the Jira ticket</h1>
+      <h1>Building an AI code reviewer Agent</h1>
       <p class="case-meta">
         Case study · Kaplan · Internal tooling · GitHub Copilot, MCP, Jira
       </p>
@@ -1727,7 +1775,7 @@
       <a class="link-card case-card" href="#case-ai-review">
         <span class="link-card-body">
           <span class="link-card-title"
-            >Building an AI code reviewer that reads the Jira ticket</span
+            >Building an AI code reviewer Agent</span
           >
           <span class="case-card-result"
             >Runs on every PR · 44+ project rules · checks acceptance
