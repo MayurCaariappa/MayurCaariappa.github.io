@@ -342,6 +342,19 @@
               <div class="note-preview"></div>
             </li>
             <li
+              data-section="case-ai-review"
+              data-parent="case-studies"
+              data-group="pinned"
+              data-folder="notes"
+              data-tags="ai edtech"
+              role="option"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              <div class="note-title">An AI reviewer that reads the ticket</div>
+              <div class="note-preview"></div>
+            </li>
+            <li
               data-section="case-signatures"
               data-parent="case-studies"
               data-group="pinned"
@@ -593,7 +606,7 @@
     </div>
 
     <template id="section-resume">
-      <div class="note-timestamp" data-time="22 October 2026 at 21:55"></div>
+      <div class="note-timestamp" data-time="19 December 2026 at 21:15"></div>
       <h1>Experience</h1>
       <p class="note-actions" data-preview-skip>
         <a
@@ -661,6 +674,19 @@
               <strong>Hiring &amp; mentoring:</strong> conducted technical
               interviews for Software Engineer 1 hiring and mentored junior
               engineers.
+            </li>
+          </ul>
+        </li>
+        <li>
+          <strong>AI Code Review Agent</strong> (internal tooling)
+          <ul>
+            <li>
+              Built an <strong>AI pull-request review agent</strong> (GitHub
+              Copilot, Atlassian MCP) that runs automatically in CI on every PR,
+              checks code against <strong>44+ project rules</strong>, including
+              authorization, tenant isolation and NoSQL injection, and verifies
+              each Jira ticket's acceptance criteria before merge.
+              <a class="case-link" href="#case-ai-review">Case study →</a>
             </li>
           </ul>
         </li>
@@ -1285,6 +1311,197 @@
       </ul>
     </template>
 
+    <template id="section-case-ai-review">
+      <div class="note-timestamp" data-time="19 December 2026 at 21:15"></div>
+      <h1>Building an AI code reviewer that reads the Jira ticket</h1>
+      <p class="case-meta">
+        Case study · Kaplan · Internal tooling · GitHub Copilot, MCP, Jira
+      </p>
+
+      <h2>Context</h2>
+      <p>
+        Atom Educator's backend is a TypeScript, GraphQL and MongoDB codebase
+        with firm conventions: how a module is laid out, how access is
+        authorized, which shared helpers to use. Checking them by hand made
+        reviews slow and inconsistent. Missing authorization, duplicated helpers
+        and unmet acceptance criteria were caught late, in human review or QA,
+        or not at all.
+      </p>
+      <p>
+        I built a custom GitHub Copilot agent that runs automatically on
+        <strong>every pull request</strong>. It reviews the changes against
+        those conventions <strong>and</strong> against the Jira ticket they're
+        meant to deliver. I then presented it to the team.
+      </p>
+
+      <h2>What I built</h2>
+      <p>
+        It's a handful of small files in the repository, with no servers to run:
+      </p>
+      <ul>
+        <li>
+          <strong>A reviewer agent.</strong> A Markdown file that defines the
+          review steps, the rules, the output format and the tools the agent can
+          use: reading and searching code, running git and calling Jira.
+        </li>
+        <li>
+          <strong>Repo-wide instructions.</strong> A shorter version of the same
+          standards that Copilot applies to every file, so the conventions also
+          shape everyday coding, not only reviews.
+        </li>
+        <li>
+          <strong>An MCP configuration.</strong> Connects Copilot to Jira
+          through Atlassian's Model Context Protocol (MCP) server.
+        </li>
+        <li>
+          <strong>A CI workflow.</strong> Starts the agent whenever a developer
+          raises a pull request.
+        </li>
+      </ul>
+
+      <h2>How it runs in CI</h2>
+      <p>
+        Raising a pull request triggers a CI job. The job runs the agent through
+        the GitHub Copilot CLI, with the MCP configuration giving it access to
+        Jira. The agent works through the steps below and produces its report,
+        with nothing for the developer to install or remember to run.
+      </p>
+
+      <h2>How a review works</h2>
+      <figure class="flow" aria-label="Review pipeline">
+        <ol class="flow-steps">
+          <li><strong>PR raised</strong><span>starts the CI job</span></li>
+          <li>
+            <strong>Collect changes</strong><span>diff against the base</span>
+          </li>
+
+          <li>
+            <strong>Read the ticket</strong><span>from Jira, over MCP</span>
+          </li>
+          <li><strong>Check the code</strong><span>44+ project rules</span></li>
+          <li><strong>Report</strong><span>ranked, with fixes</span></li>
+        </ol>
+        <figcaption>Every pull request goes through the same steps.</figcaption>
+      </figure>
+      <p>
+        <strong>1. Collect the changes.</strong> The agent finds the base
+        branch, diffs against it and reads each changed file in full, because a
+        diff alone hides the surrounding code.
+      </p>
+      <p>
+        <strong>2. Check the ticket.</strong> It finds the ticket key in the
+        branch name, falling back to commit messages, and fetches the acceptance
+        criteria from Jira. Each one is marked met or not met, so the review
+        asks whether the code does what was requested, not only whether it's
+        well written.
+      </p>
+      <p>
+        <strong>3. Apply the project's rules.</strong> These cover about 12
+        areas, including:
+      </p>
+      <table class="note-table">
+        <thead>
+          <tr>
+            <th scope="col">Area</th>
+            <th scope="col">What it flags</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Authorization</td>
+            <td>Missing access policies, queries that ignore the tenant</td>
+          </tr>
+          <tr>
+            <td>Input validation</td>
+            <td>Missing limits, NoSQL injection risks</td>
+          </tr>
+          <tr>
+            <td>Database</td>
+            <td>Unbounded queries, pipelines that don't filter first</td>
+          </tr>
+          <tr>
+            <td>Error handling</td>
+            <td>Swallowed errors, the wrong exception class</td>
+          </tr>
+          <tr>
+            <td>Duplicated code</td>
+            <td>New helpers that copy an existing one, which it names</td>
+          </tr>
+          <tr>
+            <td>Testing</td>
+            <td>Missing tests, mocks that don't suit ES modules</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        <strong>4. Report.</strong> Findings are sorted into Must Fix, Should
+        Fix and Suggestions, each with the file, line, issue and a suggested
+        fix.
+      </p>
+
+      <h2>Trade-offs</h2>
+      <ul>
+        <li>
+          <strong>Automatic, not on demand.</strong> Running in CI means no pull
+          request depends on someone remembering to ask for a review. In return,
+          there's a CI job to maintain, and its findings have to be worth
+          reading every time.
+        </li>
+        <li>
+          <strong>Specific rules over general advice.</strong> Naming the exact
+          helper or exception class to use makes findings easy to act on, but
+          the rules have to be updated when conventions change.
+        </li>
+        <li>
+          <strong>Less noise over more findings.</strong> The agent is told to
+          skip formatting and other nitpicks, so the important problems stand
+          out.
+        </li>
+        <li>
+          <strong>It assists reviewers; it doesn't replace them.</strong> The
+          agent handles the repeatable checks, leaving people to focus on design
+          and judgement.
+        </li>
+      </ul>
+
+      <h2>Results</h2>
+      <table class="note-table">
+        <thead>
+          <tr>
+            <th scope="col">Before</th>
+            <th scope="col">With the agent</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Feedback varied by reviewer</td>
+            <td>The same 44+ rules on every pull request</td>
+          </tr>
+          <tr>
+            <td>Acceptance criteria checked in QA</td>
+            <td>Checked on the pull request, before merge</td>
+          </tr>
+          <tr>
+            <td>Conventions learned through review comments</td>
+            <td>Built into Copilot for the whole repository</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        It took about a week to build and runs on the team's existing Copilot
+        subscription.
+      </p>
+
+      <h2>Takeaways</h2>
+      <ul>
+        <li>
+          Context matters most: the ticket and the team's conventions are what
+          turn a generic AI review into a useful one.
+        </li>
+        <li>Tell a reviewer what to ignore, not only what to look for.</li>
+      </ul>
+    </template>
+
     <template id="section-case-signatures">
       <div class="note-timestamp" data-time="22 October 2026 at 22:30"></div>
       <h1>Digital signatures at 10M+ a month</h1>
@@ -1476,7 +1693,7 @@
     </template>
 
     <template id="section-case-studies">
-      <div class="note-timestamp" data-time="5 November 2026 at 11:00"></div>
+      <div class="note-timestamp" data-time="19 December 2026 at 21:15"></div>
       <h1>Case Studies</h1>
       <p>
         Write-ups of the systems behind my strongest résumé points: the problem,
@@ -1505,6 +1722,20 @@
             >80% faster responses for 10K+ concurrent users</span
           >
           <span class="link-card-domain">Kaplan · GraphQL, Redis, MongoDB</span>
+        </span>
+      </a>
+      <a class="link-card case-card" href="#case-ai-review">
+        <span class="link-card-body">
+          <span class="link-card-title"
+            >Building an AI code reviewer that reads the Jira ticket</span
+          >
+          <span class="case-card-result"
+            >Runs on every PR · 44+ project rules · checks acceptance
+            criteria</span
+          >
+          <span class="link-card-domain"
+            >Kaplan · GitHub Copilot, MCP, Jira</span
+          >
         </span>
       </a>
       <a class="link-card case-card" href="#case-signatures">
